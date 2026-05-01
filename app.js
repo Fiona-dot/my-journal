@@ -57,6 +57,9 @@ const decorations = document.querySelectorAll('.decoration');
 // 当前正在查看的日记 id(后面编辑、删除都靠它)
 let currentDiaryId = null;
 
+// 当前正在编辑的日记 id;null 表示是"新建"模式
+let editingId = null;
+
 // 心情对应的装饰元素:每种心情给 6 个符号,分别填入 6 个装饰位置
 const MOOD_DECORATIONS = {
   '😊': ['☀️', '☁️', '☀️', '☁️', '☁️', '☀️'],
@@ -172,9 +175,27 @@ function clearEditForm() {
 
 // ---------- 绑定按钮事件 ----------
 
-// "+ 写日记" 按钮:打开编辑页
+// "+ 写日记" 按钮:进入"新建"模式
 document.getElementById('btn-new').addEventListener('click', () => {
+  editingId = null;        // 标记为新建
   clearEditForm();
+  showView('edit');
+});
+
+// 详情页"编辑"按钮:进入"编辑"模式,把当前内容预填进表单
+document.getElementById('btn-edit').addEventListener('click', () => {
+  const diary = loadDiaries().find(d => d.id === currentDiaryId);
+  if (!diary) return;
+
+  editingId = diary.id;    // 标记正在编辑哪一篇
+
+  // 把日记内容填进表单
+  document.getElementById('title-input').value = diary.title;
+  document.getElementById('content-input').value = diary.content;
+  // 选中对应心情(找到 value 等于这个 emoji 的 radio,把它 checked)
+  const moodRadio = document.querySelector(`input[name="mood"][value="${diary.mood}"]`);
+  if (moodRadio) moodRadio.checked = true;
+
   showView('edit');
 });
 
@@ -192,9 +213,14 @@ document.getElementById('btn-back').addEventListener('click', () => {
   showView('list');
 });
 
-// 编辑页"取消"按钮:回到列表(不保存)
+// 编辑页"取消"按钮:不保存修改
+// 新建模式 → 回列表;编辑模式 → 回详情页(数据没变,直接显示就行)
 document.getElementById('btn-cancel').addEventListener('click', () => {
-  showView('list');
+  if (editingId === null) {
+    showView('list');
+  } else {
+    showView('detail');
+  }
 });
 
 // 编辑页"保存"按钮:把日记存进 localStorage
@@ -219,23 +245,37 @@ document.getElementById('btn-save').addEventListener('click', () => {
     return;
   }
 
-  // 组装新日记对象
-  const newDiary = {
-    id: Date.now(),         // 时间戳:1970 年到现在的毫秒数,不会重复,用作唯一编号
-    title: title,
-    content: content,
-    mood: mood,
-    date: formatToday()
-  };
-
-  // 读出现有列表 → 把新日记加到最前面 → 存回去
   const diaries = loadDiaries();
-  diaries.unshift(newDiary);  // unshift:把元素加到数组最前面(对应 push 是加到最后)
-  saveDiaries(diaries);
 
-  // 重新渲染列表 → 切回列表
-  renderList();
-  showView('list');
+  if (editingId === null) {
+    // 新建模式:组装新日记,加到数组最前面
+    const newDiary = {
+      id: Date.now(),         // 时间戳:1970 年到现在的毫秒数,不会重复,用作唯一编号
+      title: title,
+      content: content,
+      mood: mood,
+      date: formatToday()
+    };
+    diaries.unshift(newDiary);  // unshift:把元素加到数组最前面(对应 push 是加到最后)
+  } else {
+    // 编辑模式:找到原来那篇,只更新可改的字段(id 和 date 保留不动)
+    const index = diaries.findIndex(d => d.id === editingId);
+    if (index !== -1) {
+      diaries[index].title = title;
+      diaries[index].content = content;
+      diaries[index].mood = mood;
+    }
+  }
+
+  saveDiaries(diaries);
+  renderList();  // 列表更新
+
+  // 新建后看列表(看到刚加的条目);编辑后回详情页(看到改动效果)
+  if (editingId === null) {
+    showView('list');
+  } else {
+    showDetail(editingId);
+  }
 });
 
 
