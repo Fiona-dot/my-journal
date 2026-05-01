@@ -1,1 +1,119 @@
-<!-- 我的日记本:页面骨架 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport 视口设置:让手机浏览器按设备宽度显示,这是响应式的基础 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的日记</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 整个应用的容器,所有视图都在它里面 -->
+  <div class="app">
+
+    <!-- ============ 视图 1:列表页(首页)============ -->
+    <section class="view view-list">
+      <header class="top-bar">
+        <h1 class="app-title">我的日记</h1>
+        <button class="btn btn-primary">+ 写日记</button>
+      </header>
+
+      <!-- 日记列表(目前是 3 条假数据,下一步会换成真实数据)-->
+      <div class="diary-list">
+        <article class="diary-card">
+          <span class="mood">😊</span>
+          <div class="card-body">
+            <h2 class="diary-title">今天去爬山了</h2>
+            <p class="diary-date">2026年5月1日</p>
+          </div>
+        </article>
+
+        <article class="diary-card">
+          <span class="mood">🤔</span>
+          <div class="card-body">
+            <h2 class="diary-title">关于工作的一些想法</h2>
+            <p class="diary-date">2026年4月29日</p>
+          </div>
+        </article>
+
+        <article class="diary-card">
+          <span class="mood">🥰</span>
+          <div class="card-body">
+            <h2 class="diary-title">和朋友吃了火锅</h2>
+            <p class="diary-date">2026年4月27日</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- 空状态(没有日记时显示,目前先隐藏)-->
+      <div class="empty-state" hidden>
+        <p>还没有日记,写一篇吧 ✍️</p>
+      </div>
+    </section>
+
+    <!-- ============ 视图 2:详情页(默认隐藏)============ -->
+    <section class="view view-detail" hidden>
+      <header class="top-bar">
+        <button class="btn btn-text">← 返回</button>
+        <div class="actions">
+          <button class="btn btn-text">编辑</button>
+          <button class="btn btn-text btn-danger">删除</button>
+        </div>
+      </header>
+
+      <article class="diary-detail">
+        <div class="mood-large">😊</div>
+        <h2 class="detail-title">今天去爬山了</h2>
+        <p class="detail-date">2026年5月1日</p>
+        <div class="detail-content">早上六点出发,山顶云海特别美。
+风吹在脸上,觉得整个人都被洗干净了一样。
+下次还要再来。</div>
+      </article>
+
+      <!-- 角落装饰元素(根据心情显示不同符号,内容由 JS 填入)-->
+      <div class="decoration deco-top-left">☀️</div>
+      <div class="decoration deco-bottom-right">☁️</div>
+    </section>
+
+    <!-- ============ 视图 3:编辑页(默认隐藏)============ -->
+    <section class="view view-edit" hidden>
+      <header class="top-bar">
+        <button class="btn btn-text">取消</button>
+        <button class="btn btn-primary">保存</button>
+      </header>
+
+      <form class="diary-form">
+        <!-- 心情选择器:7 个 emoji 让用户选一个 -->
+        <fieldset class="mood-picker">
+          <legend>今天的心情</legend>
+          <div class="mood-options">
+            <label class="mood-option"><input type="radio" name="mood" value="😊"><span>😊</span></label>
+            <label class="mood-option"><input type="radio" name="mood" value="🥰"><span>🥰</span></label>
+            <label class="mood-option"><input type="radio" name="mood" value="🤔"><span>🤔</span></label>
+            <label class="mood-option"><input type="radio" name="mood" value="😌"><span>😌</span></label>
+            <label class="mood-option"><input type="radio" name="mood" value="😴"><span>😴</span></label>
+            <label class="mood-option"><input type="radio" name="mood" value="😢"><span>😢</span></label>
+            <label class="mood-option"><input type="radio" name="mood" value="😡"><span>😡</span></label>
+          </div>
+        </fieldset>
+
+        <!-- 标题输入框 -->
+        <label class="form-field">
+          <span class="field-label">标题</span>
+          <input type="text" class="title-input" placeholder="今天发生了什么...">
+        </label>
+
+        <!-- 内容文本框(多行)-->
+        <label class="form-field">
+          <span class="field-label">内容</span>
+          <textarea class="content-input" rows="10" placeholder="写下你的想法..."></textarea>
+        </label>
+      </form>
+    </section>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
