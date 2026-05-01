@@ -42,12 +42,68 @@ const viewList = document.querySelector('.view-list');
 const viewDetail = document.querySelector('.view-detail');
 const viewEdit = document.querySelector('.view-edit');
 
+// 列表容器 + 空状态提示
+const diaryList = document.querySelector('.diary-list');
+const emptyState = document.querySelector('.empty-state');
+
 // 显示某个视图,其他都隐藏
 // 参数 name 取值:'list' / 'detail' / 'edit'
 function showView(name) {
   viewList.hidden = (name !== 'list');
   viewDetail.hidden = (name !== 'detail');
   viewEdit.hidden = (name !== 'edit');
+}
+
+
+// ---------- 渲染列表:把 localStorage 里的日记画到页面上 ----------
+
+function renderList() {
+  const diaries = loadDiaries();
+
+  // 先清空容器里的旧卡片(每次重画都从干净状态开始)
+  diaryList.innerHTML = '';
+
+  // 没有日记 → 显示空状态,隐藏列表
+  if (diaries.length === 0) {
+    emptyState.hidden = false;
+    diaryList.hidden = true;
+    return;
+  }
+
+  // 有日记 → 显示列表,隐藏空状态
+  emptyState.hidden = true;
+  diaryList.hidden = false;
+
+  // 遍历日记数组,为每篇生成一张卡片
+  // (数组本身就是倒序的,因为新日记是用 unshift 加到最前面的)
+  diaries.forEach(diary => {
+    // 用 createElement 一个一个建,再用 textContent 填文字
+    // 这样比 innerHTML 安全:用户标题里就算写了 <script>... 也不会被当成代码执行
+    const card = document.createElement('article');
+    card.className = 'diary-card';
+
+    const moodSpan = document.createElement('span');
+    moodSpan.className = 'mood';
+    moodSpan.textContent = diary.mood;
+
+    const cardBody = document.createElement('div');
+    cardBody.className = 'card-body';
+
+    const title = document.createElement('h2');
+    title.className = 'diary-title';
+    title.textContent = diary.title;
+
+    const date = document.createElement('p');
+    date.className = 'diary-date';
+    date.textContent = diary.date;
+
+    cardBody.appendChild(title);
+    cardBody.appendChild(date);
+    card.appendChild(moodSpan);
+    card.appendChild(cardBody);
+
+    diaryList.appendChild(card);
+  });
 }
 
 
@@ -113,6 +169,12 @@ document.getElementById('btn-save').addEventListener('click', () => {
   diaries.unshift(newDiary);  // unshift:把元素加到数组最前面(对应 push 是加到最后)
   saveDiaries(diaries);
 
-  // 切回列表(列表显示真实数据是下一步的事,所以现在还看不到新日记)
+  // 重新渲染列表 → 切回列表
+  renderList();
   showView('list');
 });
+
+
+// ---------- 页面初次打开时:渲染一次列表 ----------
+
+renderList();

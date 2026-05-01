@@ -19,34 +19,10 @@
         <button id="btn-new" class="btn btn-primary">+ 写日记</button>
       </header>
 
-      <!-- 日记列表(目前是 3 条假数据,下一步会换成真实数据)-->
-      <div class="diary-list">
-        <article class="diary-card">
-          <span class="mood">😊</span>
-          <div class="card-body">
-            <h2 class="diary-title">今天去爬山了</h2>
-            <p class="diary-date">2026年5月1日</p>
-          </div>
-        </article>
+      <!-- 日记列表:由 JS 动态填入 -->
+      <div class="diary-list"></div>
 
-        <article class="diary-card">
-          <span class="mood">🤔</span>
-          <div class="card-body">
-            <h2 class="diary-title">关于工作的一些想法</h2>
-            <p class="diary-date">2026年4月29日</p>
-          </div>
-        </article>
-
-        <article class="diary-card">
-          <span class="mood">🥰</span>
-          <div class="card-body">
-            <h2 class="diary-title">和朋友吃了火锅</h2>
-            <p class="diary-date">2026年4月27日</p>
-          </div>
-        </article>
-      </div>
-
-      <!-- 空状态(没有日记时显示,目前先隐藏)-->
+      <!-- 空状态:没有日记时显示,由 JS 控制 -->
       <div class="empty-state" hidden>
         <p>还没有日记,写一篇吧 ✍️</p>
       </div>
