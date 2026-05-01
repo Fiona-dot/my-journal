@@ -1,64 +1,113 @@
 /* ==========================================
    我的日记本:样式表
-   配色:米白 + 淡棕,纸质感
+   配色:米白 + 淡棕,纸质感,支持夜间模式
    ========================================== */
 
-/* --- 全局重置:清除浏览器默认间距 --- */
+/* --- 主题变量(白天)---
+   CSS 变量以 -- 开头,用 var(--名字) 引用,可以集中改一处全局生效
+*/
+:root {
+  /* 背景与表面 */
+  --bg-color: #faf6ec;
+  --bg-gradient-start: #fbf8f1;
+  --bg-gradient-end: #f5efe0;
+  --surface: #fffaf0;             /* 卡片/输入框底色 */
+  /* 文字 */
+  --text-primary: #3d2f20;
+  --text-secondary: #a08868;
+  /* 主题色(棕)*/
+  --accent: #8b6f47;
+  --accent-strong: #6b4423;
+  --accent-faint-1: rgba(139, 111, 71, 0.08);  /* 极淡:hover 背景 */
+  --accent-faint-2: rgba(139, 111, 71, 0.12);  /* 较淡:选中背景 */
+  --accent-faint-3: rgba(139, 111, 71, 0.20);  /* 一般:边框 */
+  --accent-faint-4: rgba(139, 111, 71, 0.25);  /* 略重:输入框边框 */
+  /* 阴影 */
+  --shadow-card: rgba(139, 111, 71, 0.08);
+  --shadow-card-hover: rgba(139, 111, 71, 0.15);
+  /* 危险色(删除)*/
+  --danger: #c66;
+  --danger-strong: #a44;
+}
+
+/* --- 主题变量(夜间·苔藓绿 + 暖金)---
+   <html> 加上 .dark 类时,这里的变量覆盖上面的,所有元素自动切换
+   色调:苔藓绿底 + 暖金点缀 + 米色字,像古书页在油灯下泛着金光
+*/
+.dark {
+  --bg-color: #2a3326;
+  --bg-gradient-start: #313a2d;
+  --bg-gradient-end: #232c20;
+  --surface: #354131;
+  --text-primary: #e2e6d6;
+  --text-secondary: #a8a285;
+  --accent: #c5a468;             /* 暖金:按钮、边框、焦点环 */
+  --accent-strong: #dabb83;      /* 浅一点的金,hover 用 */
+  --accent-faint-1: rgba(197, 164, 104, 0.08);
+  --accent-faint-2: rgba(197, 164, 104, 0.15);
+  --accent-faint-3: rgba(197, 164, 104, 0.25);
+  --accent-faint-4: rgba(197, 164, 104, 0.30);
+  --shadow-card: rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: rgba(0, 0, 0, 0.55);
+  --danger: #e89090;
+  --danger-strong: #d97777;
+}
+
+/* --- 全局重置 --- */
 * {
-  box-sizing: border-box;  /* 让 padding 不会撑大元素的宽度 */
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-/* --- 页面整体:米白底 + 极淡的暖色渐变,营造纸感呼吸 --- */
+/* --- 页面整体 --- */
 body {
-  /* 中文字体优先级:苹方(Mac)→ 微软雅黑(Win)→ 系统默认 */
   font-family: "PingFang SC", "Microsoft YaHei", "微软雅黑", sans-serif;
-  color: #3d2f20;              /* 深棕色文字,比纯黑更柔和 */
-  background-color: #faf6ec;   /* 米白底色 */
-
-  /* 非常微妙的径向渐变:中间稍亮,边缘稍暖,远看是纯色,凑近才看出层次 */
+  color: var(--text-primary);
+  background-color: var(--bg-color);
   background-image: radial-gradient(
     ellipse at center top,
-    #fbf8f1 0%,
-    #f5efe0 100%
+    var(--bg-gradient-start) 0%,
+    var(--bg-gradient-end) 100%
   );
-
-  min-height: 100vh;  /* 至少占满屏幕高度 */
+  min-height: 100vh;
   line-height: 1.7;
+  /* 切换主题时颜色平滑过渡 */
+  transition: background-color 0.3s, color 0.3s;
 }
 
-/* --- 主容器:居中,像一本摊开的书 --- */
+/* 主容器 */
 .app {
   max-width: 720px;
   margin: 0 auto;
   padding: 20px;
 }
 
-/* --- 隐藏视图:hidden 属性自然让元素消失 --- */
+/* 隐藏视图 */
 [hidden] {
   display: none !important;
 }
 
-/* --- 顶部栏:标题 + 操作按钮,左右分布 --- */
+/* 顶部栏 */
 .top-bar {
-  display: flex;                       /* flex 布局:让子元素横向排列 */
-  justify-content: space-between;      /* 两端对齐:左边一个、右边一个 */
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   padding: 16px 0 24px;
-  border-bottom: 1px solid rgba(139, 111, 71, 0.2);
+  border-bottom: 1px solid var(--accent-faint-3);
   margin-bottom: 24px;
+  transition: border-color 0.3s;
 }
 
 .app-title {
-  /* 标题用楷体,有日记本感 */
   font-family: "KaiTi", "STKaiti", "楷体", serif;
   font-size: 28px;
   font-weight: normal;
-  color: #6b4423;
+  color: var(--accent-strong);
+  transition: color 0.3s;
 }
 
-/* --- 按钮:基础样式 --- */
+/* --- 按钮 --- */
 .btn {
   font-family: inherit;
   font-size: 15px;
@@ -66,43 +115,69 @@ body {
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, transform 0.1s;
+}
+
+.btn:active {
+  transform: scale(0.96);   /* 按下去微缩,有反馈感 */
 }
 
 .btn-primary {
-  background-color: #8b6f47;
-  color: #fffaf0;
+  background-color: var(--accent);
+  color: var(--surface);
 }
 .btn-primary:hover {
-  background-color: #6b4423;
+  background-color: var(--accent-strong);
 }
 
 .btn-text {
   background: transparent;
-  color: #8b6f47;
+  color: var(--accent);
 }
 .btn-text:hover {
-  color: #6b4423;
+  color: var(--accent-strong);
 }
 
 .btn-danger {
-  color: #c66;
+  color: var(--danger);
 }
 .btn-danger:hover {
-  color: #a44;
+  color: var(--danger-strong);
+}
+
+/* 图标按钮(夜间模式切换)*/
+.btn-icon {
+  background: transparent;
+  font-size: 18px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  line-height: 1;
+}
+.btn-icon:hover {
+  background-color: var(--accent-faint-1);
 }
 
 .actions {
   display: flex;
   gap: 4px;
+  align-items: center;
+}
+
+/* --- 视图淡入动画 --- */
+.view {
+  animation: fadeIn 0.25s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ============ 列表视图 ============ */
 
 .diary-list {
   display: flex;
-  flex-direction: column;  /* 子元素纵向排列 */
-  gap: 12px;               /* 卡片之间留 12 像素间距 */
+  flex-direction: column;
+  gap: 12px;
 }
 
 .diary-card {
@@ -110,58 +185,85 @@ body {
   align-items: center;
   gap: 16px;
   padding: 16px;
-  background-color: #fffaf0;     /* 卡片底色比页面更浅 */
+  background-color: var(--surface);
   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(139, 111, 71, 0.08);  /* 轻微阴影,有立体感 */
+  box-shadow: 0 2px 8px var(--shadow-card);
   cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform 0.15s, box-shadow 0.15s, background-color 0.3s;
 }
 
 .diary-card:hover {
-  transform: translateY(-2px);   /* 鼠标悬停时上浮 2 像素 */
-  box-shadow: 0 4px 12px rgba(139, 111, 71, 0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--shadow-card-hover);
+}
+
+/* 卡片落下动画(只在初次加载时,JS 控制 animation-delay)*/
+.diary-card.drop-in {
+  animation: cardDrop 0.45s ease-out backwards;
+}
+@keyframes cardDrop {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .mood {
   font-size: 32px;
   line-height: 1;
-  flex-shrink: 0;  /* 不让 emoji 被挤压 */
+  flex-shrink: 0;
 }
 
 .card-body {
-  flex: 1;          /* 占满剩余空间 */
-  min-width: 0;     /* 防止长标题撑破布局 */
+  flex: 1;
+  min-width: 0;
 }
 
 .diary-title {
   font-family: "KaiTi", "STKaiti", "楷体", serif;
   font-size: 18px;
   font-weight: normal;
-  color: #3d2f20;
+  color: var(--text-primary);
   margin-bottom: 4px;
-  /* 单行省略:超长标题显示 ... */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 0.3s;
 }
 
 .diary-date {
   font-size: 13px;
-  color: #a08868;
+  color: var(--text-secondary);
+  transition: color 0.3s;
 }
 
-/* --- 空状态(没有日记时)--- */
+/* --- 空状态 --- */
 .empty-state {
   text-align: center;
   padding: 80px 20px;
-  color: #a08868;
-  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.empty-emoji {
+  font-size: 72px;
+  opacity: 0.55;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-family: "KaiTi", "STKaiti", "楷体", serif;
+  font-size: 22px;
+  color: var(--accent-strong);
+  margin-bottom: 8px;
+}
+
+.empty-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
 }
 
 /* ============ 详情视图 ============ */
 
 .view-detail {
-  position: relative;  /* 给装饰元素一个"参考系" */
+  position: relative;
   min-height: 60vh;
 }
 
@@ -169,7 +271,7 @@ body {
   text-align: center;
   padding: 40px 20px;
   position: relative;
-  z-index: 1;          /* 内容在装饰之上 */
+  z-index: 1;
 }
 
 .mood-large {
@@ -185,27 +287,26 @@ body {
 }
 
 .detail-date {
-  color: #a08868;
+  color: var(--text-secondary);
   margin-bottom: 32px;
+  transition: color 0.3s;
 }
 
 .detail-content {
   text-align: left;
   font-size: 16px;
   line-height: 2;
-  white-space: pre-wrap;  /* 保留用户输入的换行 */
+  white-space: pre-wrap;
 }
 
-/* --- 装饰元素(只在详情页出现,6 个轻轻飘动)--- */
+/* 装饰元素 */
 .decoration {
   position: absolute;
-  pointer-events: none;   /* 让装饰不阻挡鼠标点击 */
-  user-select: none;      /* 不能被选中 */
-  /* 应用 float 动画(下面定义),无限循环,平滑出入 */
+  pointer-events: none;
+  user-select: none;
   animation: float 9s ease-in-out infinite;
 }
 
-/* 6 个装饰各自的位置、大小、动画节奏(故意不统一,显得自然)*/
 .deco-1 { top: 30px;    left: 4%;   font-size: 70px;  animation-delay: 0s;   animation-duration: 9s;  }
 .deco-2 { top: 100px;   right: 6%;  font-size: 95px;  animation-delay: 1.5s; animation-duration: 11s; }
 .deco-3 { top: 40%;     left: 2%;   font-size: 60px;  animation-delay: 3s;   animation-duration: 8s;  }
@@ -213,7 +314,6 @@ body {
 .deco-5 { bottom: 80px; left: 8%;   font-size: 75px;  animation-delay: 2s;   animation-duration: 12s; }
 .deco-6 { bottom: 30px; right: 5%;  font-size: 100px; animation-delay: 6s;   animation-duration: 9.5s;}
 
-/* 飘动动画:位移 + 轻微旋转 + 透明度呼吸,像云朵慢慢飘 */
 @keyframes float {
   0%, 100% { transform: translate(0, 0) rotate(0deg);    opacity: 0.10; }
   25%      { transform: translate(3px, -6px) rotate(2deg);   opacity: 0.15; }
@@ -235,14 +335,14 @@ body {
 
 .mood-picker legend {
   font-size: 14px;
-  color: #8b6f47;
+  color: var(--accent);
   margin-bottom: 12px;
 }
 
 .mood-options {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;  /* 屏幕窄时自动换行 */
+  flex-wrap: wrap;
 }
 
 .mood-option {
@@ -250,7 +350,6 @@ body {
   position: relative;
 }
 
-/* 隐藏原生 radio 圆点,用 emoji 本身代替 */
 .mood-option input {
   position: absolute;
   opacity: 0;
@@ -267,13 +366,12 @@ body {
 }
 
 .mood-option:hover span {
-  background-color: rgba(139, 111, 71, 0.08);
+  background-color: var(--accent-faint-1);
 }
 
-/* 选中时加边框 */
 .mood-option input:checked + span {
-  border-color: #8b6f47;
-  background-color: rgba(139, 111, 71, 0.12);
+  border-color: var(--accent);
+  background-color: var(--accent-faint-2);
 }
 
 .form-field {
@@ -284,7 +382,7 @@ body {
 
 .field-label {
   font-size: 14px;
-  color: #8b6f47;
+  color: var(--accent);
 }
 
 .title-input,
@@ -292,23 +390,52 @@ body {
   font-family: inherit;
   font-size: 16px;
   padding: 12px;
-  background-color: #fffaf0;
-  border: 1px solid rgba(139, 111, 71, 0.25);
+  background-color: var(--surface);
+  border: 1px solid var(--accent-faint-4);
   border-radius: 8px;
   color: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.3s;
 }
 
+/* 焦点态:边框变深 + 外层柔和光晕 */
 .title-input:focus,
 .content-input:focus {
   outline: none;
-  border-color: #8b6f47;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-faint-2);
 }
 
 .content-input {
-  resize: vertical;        /* 只允许上下拉伸 */
+  resize: vertical;
   min-height: 200px;
   line-height: 1.8;
-  font-family: "KaiTi", "STKaiti", "楷体", serif;  /* 写日记用楷体 */
+  font-family: "KaiTi", "STKaiti", "楷体", serif;
+}
+
+/* ============ 顶部提示条(toast)============ */
+
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--accent-strong);
+  color: var(--surface);
+  padding: 10px 22px;
+  border-radius: 24px;
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  animation: toastInOut 1.5s ease-out forwards;
+  pointer-events: none;
+}
+
+/* 进入 - 停留 - 退出 一气呵成 */
+@keyframes toastInOut {
+  0%   { opacity: 0; transform: translate(-50%, -10px); }
+  15%  { opacity: 1; transform: translate(-50%, 0); }
+  85%  { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -8px); }
 }
 
 /* ============ 响应式:手机屏幕 ============ */
@@ -325,7 +452,10 @@ body {
   .detail-title {
     font-size: 22px;
   }
-  /* 手机屏幕上,装饰元素整体缩小一点,免得太挤 */
+  .empty-emoji {
+    font-size: 60px;
+  }
+  /* 装饰元素整体缩小 */
   .deco-1 { font-size: 50px; }
   .deco-2 { font-size: 65px; }
   .deco-3 { font-size: 42px; }

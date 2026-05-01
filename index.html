@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- viewport 视口设置:让手机浏览器按设备宽度显示,这是响应式的基础 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的日记</title>
+  <title>📔 我的日记</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,7 +16,11 @@
     <section class="view view-list">
       <header class="top-bar">
         <h1 class="app-title">我的日记</h1>
-        <button id="btn-new" class="btn btn-primary">+ 写日记</button>
+        <div class="actions">
+          <!-- 夜间模式切换:图标按钮,JS 控制图标和主题 -->
+          <button id="btn-theme" class="btn btn-icon" title="切换夜间模式">🌙</button>
+          <button id="btn-new" class="btn btn-primary">+ 写日记</button>
+        </div>
       </header>
 
       <!-- 日记列表:由 JS 动态填入 -->
@@ -24,7 +28,9 @@
 
       <!-- 空状态:没有日记时显示,由 JS 控制 -->
       <div class="empty-state" hidden>
-        <p>还没有日记,写一篇吧 ✍️</p>
+        <div class="empty-emoji">📔</div>
+        <p class="empty-title">还没有日记</p>
+        <p class="empty-subtitle">从今天开始,记录每一天 ✍️</p>
       </div>
     </section>
 
@@ -93,6 +99,9 @@
     </section>
 
   </div>
+
+  <!-- 顶部提示条:保存/删除后短暂显示,1.5 秒自动消失 -->
+  <div id="toast" class="toast" hidden></div>
 
   <script src="app.js"></script>
 </body>

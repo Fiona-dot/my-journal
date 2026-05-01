@@ -6,6 +6,7 @@
 // localStorage 是浏览器自带的小仓库,关掉网页数据也还在,
 // 用 key/value(钥匙/内容)的方式存,我们这里钥匙叫 'my-diary-data'
 const STORAGE_KEY = 'my-diary-data';
+const THEME_KEY = 'my-diary-theme';   // 夜间/白天主题选择存这个 key
 
 
 // ---------- 数据读写函数 ----------
@@ -60,6 +61,9 @@ let currentDiaryId = null;
 // 当前正在编辑的日记 id;null 表示是"新建"模式
 let editingId = null;
 
+// 卡片首次"落下"动画只在第一次渲染时播放,之后增删改不再重放
+let cardsAnimated = false;
+
 // 心情对应的装饰元素:每种心情给 6 个符号,分别填入 6 个装饰位置
 const MOOD_DECORATIONS = {
   '😊': ['☀️', '☁️', '☀️', '☁️', '☁️', '☀️'],
@@ -101,13 +105,19 @@ function renderList() {
 
   // 遍历日记数组,为每篇生成一张卡片
   // (数组本身就是倒序的,因为新日记是用 unshift 加到最前面的)
-  diaries.forEach(diary => {
+  diaries.forEach((diary, i) => {
     // 用 createElement 一个一个建,再用 textContent 填文字
     // 这样比 innerHTML 安全:用户标题里就算写了 <script>... 也不会被当成代码执行
     const card = document.createElement('article');
     card.className = 'diary-card';
     // 把日记 id 写到卡片的 data-id 属性上,点击时才能知道是哪一篇
     card.dataset.id = diary.id;
+
+    // 只在首次加载时给卡片加"落下"动画,每张错开 60 毫秒
+    if (!cardsAnimated) {
+      card.classList.add('drop-in');
+      card.style.animationDelay = `${i * 0.06}s`;
+    }
 
     const moodSpan = document.createElement('span');
     moodSpan.className = 'mood';
@@ -131,7 +141,62 @@ function renderList() {
 
     diaryList.appendChild(card);
   });
+
+  // 首次落下动画播完后,标记一下,以后渲染就不再重放
+  cardsAnimated = true;
 }
+
+
+// ---------- 顶部提示条(toast):保存/删除后短暂显示 ----------
+
+const toastEl = document.getElementById('toast');
+let toastHideTimer = null;
+
+function showToast(message) {
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+
+  // 重启动画:先去掉再加,触发重排
+  toastEl.style.animation = 'none';
+  void toastEl.offsetWidth;       // 读一下宽度强制浏览器重新计算样式
+  toastEl.style.animation = '';
+
+  // 1.5 秒后隐藏(动画时长一致)
+  clearTimeout(toastHideTimer);
+  toastHideTimer = setTimeout(() => {
+    toastEl.hidden = true;
+  }, 1500);
+}
+
+
+// ---------- 夜间/白天主题 ----------
+
+// 应用主题:在 <html> 上加/去 .dark 类,顺便更新按钮图标
+function applyTheme(theme) {
+  const isDark = (theme === 'dark');
+  document.documentElement.classList.toggle('dark', isDark);
+  document.getElementById('btn-theme').textContent = isDark ? '☀️' : '🌙';
+}
+
+// 决定页面初次打开时用哪个主题
+function getInitialTheme() {
+  // 1. 用户上次主动选过 → 用上次的
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === 'dark' || saved === 'light') return saved;
+  // 2. 没选过 → 跟随系统(Windows 设了深色模式就用深色)
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+// 页面加载就立刻应用初始主题
+applyTheme(getInitialTheme());
+
+// 切换按钮:点一次切一次,记忆到 localStorage
+document.getElementById('btn-theme').addEventListener('click', () => {
+  const isDark = document.documentElement.classList.contains('dark');
+  const newTheme = isDark ? 'light' : 'dark';
+  applyTheme(newTheme);
+  localStorage.setItem(THEME_KEY, newTheme);
+});
 
 
 // ---------- 显示详情页 ----------
@@ -225,6 +290,7 @@ document.getElementById('btn-delete').addEventListener('click', () => {
 
   renderList();
   showView('list');
+  showToast('已删除');
 });
 
 // 编辑页"取消"按钮:不保存修改
@@ -287,8 +353,10 @@ document.getElementById('btn-save').addEventListener('click', () => {
   // 新建后看列表(看到刚加的条目);编辑后回详情页(看到改动效果)
   if (editingId === null) {
     showView('list');
+    showToast('日记已保存 ✓');
   } else {
     showDetail(editingId);
+    showToast('修改已保存 ✓');
   }
 });
 
