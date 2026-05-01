@@ -55,6 +55,12 @@ const detailContent = document.querySelector('.detail-content');
 // 6 个装饰元素(顺序与 HTML 里 deco-1 ~ deco-6 一致)
 const decorations = document.querySelectorAll('.decoration');
 
+// 单词卡的几个元素
+const wordCard = document.querySelector('.word-card');
+const wordMain = wordCard.querySelector('.word-main');
+const wordMeaning = wordCard.querySelector('.word-meaning');
+const wordExample = wordCard.querySelector('.word-example');
+
 // 当前正在查看的日记 id(后面编辑、删除都靠它)
 let currentDiaryId = null;
 
@@ -63,6 +69,30 @@ let editingId = null;
 
 // 卡片首次"落下"动画只在第一次渲染时播放,之后增删改不再重放
 let cardsAnimated = false;
+
+
+// ---------- 单词分配 ----------
+
+// 给一篇日记分配一个词的索引(0 ~ WORDS.length - 1)
+// 优先挑没用过的;如果都用过了,再随机一个(循环复习)
+function assignWord() {
+  // 收集所有已分配出去的索引
+  const used = new Set(
+    loadDiaries().map(d => d.wordIndex).filter(i => i !== undefined)
+  );
+
+  // 还有没用过的 → 在没用过的里面随机
+  if (used.size < WORDS.length) {
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * WORDS.length);
+    } while (used.has(idx));
+    return idx;
+  }
+
+  // 200 个全用完了 → 随机挑一个(开始第二轮)
+  return Math.floor(Math.random() * WORDS.length);
+}
 
 // 心情对应的装饰元素:每种心情给 6 个符号,分别填入 6 个装饰位置
 const MOOD_DECORATIONS = {
@@ -221,6 +251,30 @@ function showDetail(id) {
     el.textContent = symbols[i] || '';
   });
 
+  // 填入单词卡
+  // 旧日记没分配过词 → 现在补上一个,持久化回 localStorage
+  if (diary.wordIndex === undefined) {
+    diary.wordIndex = assignWord();
+    const all = loadDiaries();
+    const idx = all.findIndex(d => d.id === diary.id);
+    if (idx !== -1) {
+      all[idx].wordIndex = diary.wordIndex;
+      saveDiaries(all);
+    }
+  }
+
+  const word = WORDS[diary.wordIndex];
+  if (word) {
+    wordCard.classList.toggle('is-en', word.type === 'en');
+    wordCard.classList.toggle('is-cn', word.type === 'cn');
+    wordMain.textContent = word.word;
+    wordMeaning.textContent = word.meaning;
+    wordExample.textContent = word.example;
+    wordCard.hidden = false;
+  } else {
+    wordCard.hidden = true;
+  }
+
   showView('detail');
 }
 
@@ -334,7 +388,8 @@ document.getElementById('btn-save').addEventListener('click', () => {
       title: title,
       content: content,
       mood: mood,
-      date: formatToday()
+      date: formatToday(),
+      wordIndex: assignWord()  // 给这篇日记分配一个永久绑定的词
     };
     diaries.unshift(newDiary);  // unshift:把元素加到数组最前面(对应 push 是加到最后)
   } else {

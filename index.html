@@ -53,6 +53,14 @@
 下次还要再来。</div>
       </article>
 
+      <!-- 今日词单词卡:由 JS 根据 diary.wordIndex 填入 -->
+      <aside class="word-card" hidden>
+        <div class="word-label">✦ 今日词</div>
+        <div class="word-main"></div>
+        <div class="word-meaning"></div>
+        <p class="word-example"></p>
+      </aside>
+
       <!-- 装饰元素(6 个,分布在四周,内容由 JS 根据心情填入)-->
       <div class="decoration deco-1"></div>
       <div class="decoration deco-2"></div>
@@ -103,6 +111,8 @@
   <!-- 顶部提示条:保存/删除后短暂显示,1.5 秒自动消失 -->
   <div id="toast" class="toast" hidden></div>
 
+  <!-- 注意:words.js 必须在 app.js 之前加载,因为 app.js 会用到 WORDS 数组 -->
+  <script src="words.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
