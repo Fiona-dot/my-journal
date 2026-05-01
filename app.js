@@ -213,6 +213,20 @@ document.getElementById('btn-back').addEventListener('click', () => {
   showView('list');
 });
 
+// 详情页"删除"按钮:二次确认后真的删除
+document.getElementById('btn-delete').addEventListener('click', () => {
+  // confirm:浏览器原生的"确定 / 取消"弹窗
+  const ok = confirm('确定要删除这篇日记吗?\n删除后无法恢复。');
+  if (!ok) return;  // 点了"取消" → 什么都不做
+
+  // filter:返回一个新数组,只留下"id 不等于当前这篇"的日记
+  const diaries = loadDiaries().filter(d => d.id !== currentDiaryId);
+  saveDiaries(diaries);
+
+  renderList();
+  showView('list');
+});
+
 // 编辑页"取消"按钮:不保存修改
 // 新建模式 → 回列表;编辑模式 → 回详情页(数据没变,直接显示就行)
 document.getElementById('btn-cancel').addEventListener('click', () => {
