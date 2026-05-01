@@ -196,23 +196,29 @@ body {
   white-space: pre-wrap;  /* 保留用户输入的换行 */
 }
 
-/* --- 角落装饰元素(只在详情页出现)--- */
+/* --- 装饰元素(只在详情页出现,6 个轻轻飘动)--- */
 .decoration {
   position: absolute;
-  font-size: 90px;
-  opacity: 0.15;          /* 极淡,不抢正文 */
   pointer-events: none;   /* 让装饰不阻挡鼠标点击 */
   user-select: none;      /* 不能被选中 */
+  /* 应用 float 动画(下面定义),无限循环,平滑出入 */
+  animation: float 9s ease-in-out infinite;
 }
 
-.deco-top-left {
-  top: 60px;
-  left: 10px;
-}
+/* 6 个装饰各自的位置、大小、动画节奏(故意不统一,显得自然)*/
+.deco-1 { top: 30px;    left: 4%;   font-size: 70px;  animation-delay: 0s;   animation-duration: 9s;  }
+.deco-2 { top: 100px;   right: 6%;  font-size: 95px;  animation-delay: 1.5s; animation-duration: 11s; }
+.deco-3 { top: 40%;     left: 2%;   font-size: 60px;  animation-delay: 3s;   animation-duration: 8s;  }
+.deco-4 { top: 50%;     right: 3%;  font-size: 85px;  animation-delay: 4.5s; animation-duration: 10s; }
+.deco-5 { bottom: 80px; left: 8%;   font-size: 75px;  animation-delay: 2s;   animation-duration: 12s; }
+.deco-6 { bottom: 30px; right: 5%;  font-size: 100px; animation-delay: 6s;   animation-duration: 9.5s;}
 
-.deco-bottom-right {
-  bottom: 30px;
-  right: 10px;
+/* 飘动动画:位移 + 轻微旋转 + 透明度呼吸,像云朵慢慢飘 */
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg);    opacity: 0.10; }
+  25%      { transform: translate(3px, -6px) rotate(2deg);   opacity: 0.15; }
+  50%      { transform: translate(0, -12px) rotate(0deg);    opacity: 0.18; }
+  75%      { transform: translate(-3px, -6px) rotate(-2deg); opacity: 0.15; }
 }
 
 /* ============ 编辑视图 ============ */
@@ -319,7 +325,11 @@ body {
   .detail-title {
     font-size: 22px;
   }
-  .decoration {
-    font-size: 70px;
-  }
+  /* 手机屏幕上,装饰元素整体缩小一点,免得太挤 */
+  .deco-1 { font-size: 50px; }
+  .deco-2 { font-size: 65px; }
+  .deco-3 { font-size: 42px; }
+  .deco-4 { font-size: 58px; }
+  .deco-5 { font-size: 52px; }
+  .deco-6 { font-size: 70px; }
 }

@@ -46,6 +46,28 @@ const viewEdit = document.querySelector('.view-edit');
 const diaryList = document.querySelector('.diary-list');
 const emptyState = document.querySelector('.empty-state');
 
+// 详情页要填内容的几个元素
+const detailMood = document.querySelector('.mood-large');
+const detailTitle = document.querySelector('.detail-title');
+const detailDate = document.querySelector('.detail-date');
+const detailContent = document.querySelector('.detail-content');
+// 6 个装饰元素(顺序与 HTML 里 deco-1 ~ deco-6 一致)
+const decorations = document.querySelectorAll('.decoration');
+
+// 当前正在查看的日记 id(后面编辑、删除都靠它)
+let currentDiaryId = null;
+
+// 心情对应的装饰元素:每种心情给 6 个符号,分别填入 6 个装饰位置
+const MOOD_DECORATIONS = {
+  '😊': ['☀️', '☁️', '☀️', '☁️', '☁️', '☀️'],
+  '🥰': ['💗', '💗', '💗', '💗', '💗', '💗'],
+  '🤔': ['💡', '❓', '💡', '❓', '💡', '❓'],
+  '😌': ['🍃', '🍃', '🍃', '🍃', '🍃', '🍃'],
+  '😴': ['🌙', '✨', '✨', '🌙', '✨', '🌙'],
+  '😢': ['💧', '💧', '💧', '💧', '💧', '💧'],
+  '😡': ['🔥', '🔥', '🔥', '🔥', '🔥', '🔥']
+};
+
 // 显示某个视图,其他都隐藏
 // 参数 name 取值:'list' / 'detail' / 'edit'
 function showView(name) {
@@ -81,6 +103,8 @@ function renderList() {
     // 这样比 innerHTML 安全:用户标题里就算写了 <script>... 也不会被当成代码执行
     const card = document.createElement('article');
     card.className = 'diary-card';
+    // 把日记 id 写到卡片的 data-id 属性上,点击时才能知道是哪一篇
+    card.dataset.id = diary.id;
 
     const moodSpan = document.createElement('span');
     moodSpan.className = 'mood';
@@ -107,6 +131,32 @@ function renderList() {
 }
 
 
+// ---------- 显示详情页 ----------
+
+function showDetail(id) {
+  // 在所有日记里找出 id 匹配的那一篇
+  const diary = loadDiaries().find(d => d.id === id);
+  if (!diary) return;  // 没找到(理论上不会发生),直接退出
+
+  // 记住当前看的是哪一篇
+  currentDiaryId = id;
+
+  // 填入正文区域
+  detailMood.textContent = diary.mood;
+  detailTitle.textContent = diary.title;
+  detailDate.textContent = diary.date;
+  detailContent.textContent = diary.content;
+
+  // 根据心情依次填入 6 个装饰元素(找不到对应心情就全留空)
+  const symbols = MOOD_DECORATIONS[diary.mood] || ['', '', '', '', '', ''];
+  decorations.forEach((el, i) => {
+    el.textContent = symbols[i] || '';
+  });
+
+  showView('detail');
+}
+
+
 // ---------- 编辑表单的辅助函数 ----------
 
 // 清空编辑表单(每次打开"写日记"时调用,免得留有上次内容)
@@ -126,6 +176,20 @@ function clearEditForm() {
 document.getElementById('btn-new').addEventListener('click', () => {
   clearEditForm();
   showView('edit');
+});
+
+// 列表卡片:点击进入详情(用事件委托,只在容器上绑一次)
+// closest:从被点击的元素往上找,直到找到匹配的卡片为止
+diaryList.addEventListener('click', (event) => {
+  const card = event.target.closest('.diary-card');
+  if (!card) return;
+  const id = Number(card.dataset.id);  // dataset 取出来是字符串,转成数字
+  showDetail(id);
+});
+
+// 详情页"← 返回"按钮:回到列表
+document.getElementById('btn-back').addEventListener('click', () => {
+  showView('list');
 });
 
 // 编辑页"取消"按钮:回到列表(不保存)
