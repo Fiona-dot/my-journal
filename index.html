@@ -16,7 +16,7 @@
     <section class="view view-list">
       <header class="top-bar">
         <h1 class="app-title">我的日记</h1>
-        <button class="btn btn-primary">+ 写日记</button>
+        <button id="btn-new" class="btn btn-primary">+ 写日记</button>
       </header>
 
       <!-- 日记列表(目前是 3 条假数据,下一步会换成真实数据)-->
@@ -55,10 +55,10 @@
     <!-- ============ 视图 2:详情页(默认隐藏)============ -->
     <section class="view view-detail" hidden>
       <header class="top-bar">
-        <button class="btn btn-text">← 返回</button>
+        <button id="btn-back" class="btn btn-text">← 返回</button>
         <div class="actions">
-          <button class="btn btn-text">编辑</button>
-          <button class="btn btn-text btn-danger">删除</button>
+          <button id="btn-edit" class="btn btn-text">编辑</button>
+          <button id="btn-delete" class="btn btn-text btn-danger">删除</button>
         </div>
       </header>
 
@@ -79,8 +79,8 @@
     <!-- ============ 视图 3:编辑页(默认隐藏)============ -->
     <section class="view view-edit" hidden>
       <header class="top-bar">
-        <button class="btn btn-text">取消</button>
-        <button class="btn btn-primary">保存</button>
+        <button id="btn-cancel" class="btn btn-text">取消</button>
+        <button id="btn-save" class="btn btn-primary">保存</button>
       </header>
 
       <form class="diary-form">
@@ -101,13 +101,13 @@
         <!-- 标题输入框 -->
         <label class="form-field">
           <span class="field-label">标题</span>
-          <input type="text" class="title-input" placeholder="今天发生了什么...">
+          <input id="title-input" type="text" class="title-input" placeholder="今天发生了什么...">
         </label>
 
         <!-- 内容文本框(多行)-->
         <label class="form-field">
           <span class="field-label">内容</span>
-          <textarea class="content-input" rows="10" placeholder="写下你的想法..."></textarea>
+          <textarea id="content-input" class="content-input" rows="10" placeholder="写下你的想法..."></textarea>
         </label>
       </form>
     </section>
