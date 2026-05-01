@@ -1,0 +1,8 @@
+# Claude Code 会话配置,不属于项目
+.claude/
+
+# Windows 系统自动生成的缩略图缓存
+Thumbs.db
+
+# macOS 系统自动生成的文件夹元信息
+.DS_Store
